@@ -8,6 +8,7 @@ tags:
 
 > 版本：v1.1.2
 > 一条命令生成完整的 PARA 知识库骨架，再引导 AI 把使用者本人的规则填进去。
+> 仓库：https://github.com/sala2005sala/para-kb-starter （MIT，随便拿去用）
 
 ## 解决的问题
 
