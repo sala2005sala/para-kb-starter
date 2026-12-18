@@ -820,6 +820,9 @@ EOF
 
 cat > "$KB/03_Resources/Skills/_示例/hello-skill/SKILL.md" <<'EOF'
 ---
+tags:
+  - 类型/技能入口
+  - 状态/草稿
 name: hello-skill
 description: 一句话说清干什么、什么时候该用、什么时候不该用。这段是 AI 决定要不要加载的唯一依据，别写宣传语。
 ---

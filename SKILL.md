@@ -1,4 +1,7 @@
 ---
+tags:
+  - 类型/技能入口
+  - 状态/定稿
 name: para-kb-starter
 description: 一条命令生成完整的 PARA 知识库骨架——四层目录、门牌、七份入口文件（1 正本 + 6 指向）、四份契约占位、Skill 真身仓与部署脚本、示例项目、建项目与审计脚本；再引导 AI 把使用者本人的规则填进去、把旧资料归并进来。Use when the user wants to set up a knowledge base for AI collaboration, replicate a PARA/contract-style vault, or migrate existing notes into such a structure. Do not use for editing content inside an existing project, or for team permission and approval systems.
 ---

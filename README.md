@@ -6,7 +6,7 @@ tags:
 
 # para-kb-starter
 
-> 版本：v1.3.5
+> 版本：v1.3.6
 > 一条命令生成完整的 PARA 知识库骨架（含 Skill 真身仓与加载池部署脚本），再引导 AI 把使用者本人的规则填进去。
 > 仓库：https://github.com/sala2005sala/para-kb-starter （MIT，随便拿去用）
 
