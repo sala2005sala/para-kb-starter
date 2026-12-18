@@ -44,7 +44,12 @@ mkdir -p "$KB/01_Projects/20260101_示例项目/20260101_示例产出/_tmp"
 : > "$KB/01_Projects/20260101_示例项目/20260101_示例产出/_tmp/.gitkeep"
 mkdir -p "$KB/02_Areas"
 mkdir -p "$KB/03_Resources/Articles_收集的外部文章"
-mkdir -p "$KB/03_Resources/Skills"
+mkdir -p "$KB/03_Resources/Skills/self-built"
+mkdir -p "$KB/03_Resources/Skills/third-party"
+mkdir -p "$KB/03_Resources/Skills/_示例/hello-skill"
+# 两个 Skill 容器留空，各放 .gitkeep 占位，git 克隆回来不会丢
+: > "$KB/03_Resources/Skills/self-built/.gitkeep"
+: > "$KB/03_Resources/Skills/third-party/.gitkeep"
 mkdir -p "$KB/04_Archives"
 
 # ---------- 根目录说明 ----------
@@ -57,7 +62,7 @@ cat > "$KB/_README.md" <<EOF
 【放什么】
 - \`01_Projects/\`：进行中项目，每个项目带 SDD 三件套；\`Project_Template/\` 里有建项目与审计两个脚本
 - \`02_Areas/\`：契约四件（架构 / 全局规则 / 参考索引 / 变更日志）
-- \`03_Resources/\`：只读备查素材、自建 Skill
+- \`03_Resources/\`：外部素材、Skill 真身仓（\`Skills/\` 下分自建与下载）
 - \`04_Archives/\`：已完结项目
 - \`AGENTS.md\`：AI 入口路由（其他 Agent 入口文件都指向它）
 
@@ -84,6 +89,15 @@ cat > "$KB/AGENTS.md" <<'EOF'
 6. 需要时再查 `02_Areas/KBDD_02_Reference_Index_参考索引目录.md`
 
 走完这 5–6 步就该知道「放哪、怎么写、什么不能做」。还缺就问人，不要猜。
+
+## 装备：Skill 与外部依赖
+
+- **Skill 真身仓**：`03_Resources/Skills/`——`self-built/` 自己写的（要推 GitHub）、`third-party/` 下载的（只本地备份）、`_示例/` 照抄的骨架
+- **加载池**：`~/.agents/skills/`。AI 实际读的是这里，池内是副本，不许手改
+- **部署命令**：`python3 03_Resources/Skills/deploy_skills.py`（`--list` 看清单，`--dry-run` 先看）
+- **这台机器装过什么**：`02_Areas/KBDD_02` 第 3 节
+
+项目文档引用 Skill 只写名称，运行路径统一用池子，**不写库内绝对路径**——写死一次，改目录就全断。
 
 ## 落盘决策（新建任何文件前跑一遍）
 
@@ -288,7 +302,7 @@ done
 echo "  （以上无输出即齐全）"
 
 echo "== 3 空壳（契约与素材区不应有 0 字节文件） =="
-EMPTY="$(find 02_Areas 03_Resources -type f -size 0 2>/dev/null)"
+EMPTY="$(find 02_Areas 03_Resources -type f -size 0 ! -name '.gitkeep' 2>/dev/null)"
 if [ -n "$EMPTY" ]; then
   echo "$EMPTY" | sed 's/^/  ⚠ /'
   FAIL=1
@@ -670,9 +684,37 @@ tags:
 |---|---|---|
 | 【待填】 | | |
 
-## 3 维护规则
+## 3 外部依赖登记
 
-- 更新时机：`03_Resources` 增删、Skill 变化、季度审计
+> 记的是「这台机器上我自己装过什么」。换机器、换 AI 时，读它就知道原来有什么、照「装法」装回去、照「自查」验还在不在。
+> 只记已经装了的，没装的不写、空着。
+
+**收什么：只有这五类**
+
+| 类 | 装进去的是什么 |
+|---|---|
+| CLI | 一个可执行文件，敲命令用 |
+| MCP | 一段客户端配置，让 AI 多出几个工具 |
+| API | 协议 + endpoint + 模型名 + 钥匙，接别家的模型 |
+| UGI | 系统权限，用来操作别的软件的界面 |
+| 扩展 | 装进别人软件里的插件 |
+
+**不收什么**：系统自带（`git`、`jq`、`curl`）｜平台自带（内置插件、沙盒运行时里的东西）｜运行环境（Homebrew、`uv`、`npm`）｜系统配置（代理、PATH、定时任务）｜字体与素材｜数据与语料。
+一句话判断：**换机器后它会不会自己回来？会 → 不记；不会 → 记。**
+
+| 名称 | 类 | 干什么 | 装法 | 自查 |
+|---|---|---|---|---|
+| `ffmpeg`【示例】 | CLI | 视频转码、抽帧、压缩 | `brew install ffmpeg` | `ffmpeg -version` |
+| 主力模型【示例】 | API | 接别家的模型 | 客户端里填 endpoint 和模型名，协议按 OpenAI 兼容 | 发一次最小请求，看是否 200 |
+| `cliclick`【示例】 | UGI | 坐标点击，对付没有无障碍树的老软件 | `brew install cliclick` | `cliclick -V` |
+
+上面三行是**示例**，看懂就删掉换成自己真装过的。哪个类目没有就整类空着，类目不删。
+
+**规矩**：装了才写；写不出「自查」命令说明还没真装上；钥匙只登记「要哪一类、去哪申请」，值不进库。
+
+## 4 维护规则
+
+- 更新时机：`03_Resources` 增删、Skill 变化、外部依赖增删、季度审计
 - 不登记：进行中项目内部文件、系统内置能力明细
 EOF
 
@@ -707,7 +749,7 @@ cat > "$KB/03_Resources/_README.md" <<'EOF'
 
 【放什么】
 - `Articles_收集的外部文章/`：外部文章全文或剪藏
-- `Skills/`：自建 Skill
+- `Skills/`：Skill 真身仓——`self-built/` 自己写的（推 GitHub）、`third-party/` 下载的（只本地备份），用 `deploy_skills.py` 同步到本机加载池
 - 旧文存档
 
 【不放什么】
@@ -735,16 +777,81 @@ cat > "$KB/03_Resources/Skills/_README.md" <<'EOF'
 # _README Skills
 
 【这是什么】
-自建 Skill 的存放处。每个 Skill 一个文件夹，自带入口与版本号。
+Skill 真身仓。一个 Skill 一个文件夹，改只在这里改；系统里那份是副本，由脚本覆盖。
 
 【放什么】
-- `<skill-name>/`：内含 `SKILL.md`（入口）、`README.md`、`VERSION`、`core/` 等
-- 同步脚本（可选），用于推送到代码托管
+- `self-built/`：自己写的，要推 GitHub 的放这里
+- `third-party/`：下载来用的，只本地备份，不推（推了就是拿别人的仓库当你自己的公开库）
+- `_示例/`：照抄用的骨架，不参与部署
 
 【不放什么】
-- 系统内置能力 → 不登记，按需检索
-- 别人写的、只用不改的 Skill → 记在参考索引里，不复制进来
+- 产品自带、随版本升级的能力 → 不复制进来，要用直接调
+- 只读一次就丢的资料 → `03_Resources/` 别处
+
+【怎么用】
+- 新建：`cp -R _示例/hello-skill self-built/你的名字`，改 `SKILL.md` 的 name/description 与正文
+- 看清单：`python3 deploy_skills.py --list`
+- 同步到加载池：`python3 deploy_skills.py`（默认 `~/.agents/skills`，AI 从这里加载）
+
+【纪律】
+- 池子里那份不许手改，下次部署就被覆盖
+- 项目文档引用 Skill 只写名称，路径统一用池子，不写这里的绝对路径
 EOF
+
+# 部署脚本：从本 skill 的 core/ 复制过去，新库里就能直接用
+HERE="$(cd "$(dirname "$0")" && pwd)"
+cp "$HERE/deploy_skills.py" "$KB/03_Resources/Skills/deploy_skills.py"
+chmod +x "$KB/03_Resources/Skills/deploy_skills.py" 2>/dev/null || true
+
+cat > "$KB/03_Resources/Skills/_示例/README.md" <<'EOF'
+# _示例
+
+不是给人用的 Skill，是给人抄的骨架。目录名以 `_` 开头，部署脚本会跳过，不会进加载池。
+
+新建自己的 Skill：
+
+```bash
+cd 03_Resources/Skills
+cp -R _示例/hello-skill self-built/你的名字
+```
+
+然后把 `SKILL.md` 里的 `name` 改成目录名、`description` 改成一句话说清"什么时候该用它"、正文换成你真正的流程。`VERSION` 第一行写版本号，改一次升一次。
+EOF
+
+cat > "$KB/03_Resources/Skills/_示例/hello-skill/SKILL.md" <<'EOF'
+---
+name: hello-skill
+description: 一句话说清干什么、什么时候该用、什么时候不该用。这段是 AI 决定要不要加载的唯一依据，别写宣传语。
+---
+
+# hello-skill
+
+（换成你自己的技能名。以下四段是骨架，照这个顺序写就够用。）
+
+## 什么时候用
+
+- 触发场景一：用户说……、要做……
+- 触发场景二：……
+
+不适用：……
+
+## 怎么做
+
+1. 第一步：读什么、判断什么
+2. 第二步：动手做什么，命令是什么
+3. 第三步：怎么验证结果对不对
+
+## 硬规矩
+
+- 不许做什么（这一步最容易出事的地方）
+- 数据/事实从哪来，没有就说不确定
+
+## 交付
+
+- 交付什么、放在哪、怎么算完成
+EOF
+
+printf 'v0.1.0\n' > "$KB/03_Resources/Skills/_示例/hello-skill/VERSION"
 
 # ---------- 04_Archives ----------
 cat > "$KB/04_Archives/_README.md" <<'EOF'
@@ -779,3 +886,8 @@ echo "  2. 填 §2 创作与工作习惯，重点是负面清单"
 echo "  3. 建第一个真项目（示例项目是母版，不要删）："
 echo "     bash 01_Projects/Project_Template/new_project.sh \"项目名\""
 echo "  4. 审计：bash 01_Projects/Project_Template/audit.sh"
+echo "  5. 放自己的 Skill：把每个 Skill 一个文件夹放进 03_Resources/Skills/self-built/"
+echo "     照 03_Resources/Skills/_示例/hello-skill/ 的写法，然后："
+echo "     python3 03_Resources/Skills/deploy_skills.py --dry-run   先看"
+echo "     python3 03_Resources/Skills/deploy_skills.py             再部署"
+echo "     （池子默认 ~/.agents/skills，AI 从这里加载；以后所有 AI 都认这一处）"

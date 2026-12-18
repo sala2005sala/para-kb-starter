@@ -1,6 +1,6 @@
 ---
 name: para-kb-starter
-description: 一条命令生成完整的 PARA 知识库骨架——四层目录、门牌、七份入口文件（1 正本 + 6 指向）、四份契约占位、示例项目、建项目与审计脚本；再引导 AI 把使用者本人的规则填进去、把旧资料归并进来。Use when the user wants to set up a knowledge base for AI collaboration, replicate a PARA/contract-style vault, or migrate existing notes into such a structure. Do not use for editing content inside an existing project, or for team permission and approval systems.
+description: 一条命令生成完整的 PARA 知识库骨架——四层目录、门牌、七份入口文件（1 正本 + 6 指向）、四份契约占位、Skill 真身仓与部署脚本、示例项目、建项目与审计脚本；再引导 AI 把使用者本人的规则填进去、把旧资料归并进来。Use when the user wants to set up a knowledge base for AI collaboration, replicate a PARA/contract-style vault, or migrate existing notes into such a structure. Do not use for editing content inside an existing project, or for team permission and approval systems.
 ---
 
 # PARA KB Starter
@@ -18,6 +18,8 @@ description: 一条命令生成完整的 PARA 知识库骨架——四层目录�
 | 七份入口文件 | `AGENTS.md` 为正本；`CLAUDE.md`、`GEMINI.md`、`.cursorrules`、`.cursor/rules/`、`.windsurfrules`、`.trae/rules/` 六份只指向它 |
 | 四份契约 | 架构 / 全局规则 / 参考索引 / 变更日志，全是【待填】空架 |
 | 一个示例项目 | `01_Projects/20260101_示例项目/`：三件套 + `_模板/` + 产出目录 + `assets/` + `_tmp/`，文件全部到位 |
+| 外部依赖表 | `KBDD_02` 第 3 节：CLI / MCP / 模型 API / GUI 操作 / 宿主扩展 五类，只记已经装了的，带三行示例 |
+| Skill 真身仓 | `03_Resources/Skills/`：`self-built/`（自己写的，推 GitHub）、`third-party/`（下载的，只本地备份）、`_示例/hello-skill/`（照抄的骨架）、`deploy_skills.py`（部署到加载池） |
 | 两个脚本 | `new_project.sh` 建项目、`audit.sh` 结构审计 |
 
 ## 三步
@@ -55,6 +57,53 @@ bash core/01_初始化脚本.sh <目标目录> "库名"
 
 见 `core/03_旧资产归并流程.md`。核心只有一条：**就地融进现有结构**，不在旁边另起一套并排存放。
 
+## Skill：一源多目标
+
+骨架给出位置和脚本，不给任何 Skill 本体——使用者自己有什么，才放什么。
+
+| 位置 | 是什么 | 谁写 |
+|---|---|---|
+| `03_Resources/Skills/self-built/<名称>/` | 自己写的，改只改这里；也是推 GitHub 的来源 | 使用者 |
+| `03_Resources/Skills/third-party/<名称>/` | 下载来用的，只作本地备份，不推 | 使用者（原样放） |
+| `03_Resources/Skills/_示例/hello-skill/` | 骨架，抄一份改名就是新 Skill；`_` 开头不参与部署 | 不用动 |
+| `~/.agents/skills/<名称>/` | 加载池，AI 实际读的就是这里；纯副本，不许手改 | 只有 `deploy_skills.py` |
+
+流程只有一条：**改库 → 跑 `python3 03_Resources/Skills/deploy_skills.py` → 池子被覆盖**。反方向不回流，池里改的东西下次部署就没了。
+
+对使用者要说清三句：
+- 你的 Skill 放 `self-built/`，一个 Skill 一个文件夹，必须有 `SKILL.md` 和 `VERSION`
+- 放完跑一次部署脚本，AI 才看得见；`--dry-run` 先看、`--list` 看清单
+- 项目文档引用 Skill 只写名称，路径统一用池子——写死库内绝对路径，改一次目录就全断
+
+不要让使用者把产品自带的能力抄进库：那些随版本升级，抄进来就变成一份会过期的副本。
+
+## 外部依赖：一张表，记的是"装过什么"
+
+换机器最容易丢的不是文件，是"这台机器上原来装过哪些东西"。骨架在 `02_Areas/KBDD_02` 第 3 节给一张表，**只记已经装了的**，没装的不写、空着。
+
+**收什么，就五类**：CLI（一个可执行文件）、MCP（一段客户端配置）、API（协议 + endpoint + 模型名 + 钥匙）、UGI（系统权限）、扩展（装进别人的宿主）。
+
+**不收什么**：系统自带、平台自带、运行环境、系统配置、字体素材、数据语料。判断口诀只有一句——换机器后它会不会自己回来？会就不记。
+
+| 列 | 填什么 |
+|---|---|
+| 名称 | 装的东西叫什么 |
+| 类 | CLI / MCP / API / UGI / 扩展，五类，类目不删 |
+| 干什么 | 一句话，解决什么问题 |
+| 装法 | 一条能直接粘的命令；GUI 与授权类写「人工：在哪点什么」 |
+| 自查 | 一条能跑的命令，跑完知道还在不在 |
+
+类别的区别：CLI 装一个可执行文件、MCP 装一段客户端配置、API 装协议 + endpoint + 模型名 + 钥匙、UGI 装系统权限、扩展装进别人的宿主。
+
+骨架里放**三行示例**（CLI / API / UGI 各一行，标着【示例】），是给使用者看格式的，不是给他照装的。他可以直接删掉换成自己的。
+
+三条嘱咐：
+- 装了什么写什么，没装的不许补空行占位——表是记录，不是待办清单
+- 写不出「自查」命令的行，说明还没真装上，别写
+- 钥匙只写「要哪一类、去哪申请」，**值不进库**
+
+不要替使用者预填他装过什么，也不要塞一份推荐清单——那会变成一份会过期的"建议"，而不是他的记录。
+
 ## 多 Agent 入口
 
 入口文件只做指向，规则正文只有一份。用户用到别的工具时，按 `core/05_多Agent入口说明.md` 加一行入口，不要复制规则。
@@ -64,6 +113,7 @@ bash core/01_初始化脚本.sh <目标目录> "库名"
 - **不预置个人内容**：任何行业、地域、偏好、经验条文都不写进骨架，一律留【待填】
 - **不替使用者拍板规则**：拿不准就问，不拿通用最佳实践冒充他的规矩
 - **不改结构**：四层 PARA、四份契约的编号与职责是骨架的一部分，使用者要改，先说明代价
+- **不夹带 Skill 本体**：只给目录、示例和部署脚本；使用者自己的 Skill 由他自己放，你不替他挑、不替他抄
 - **不建团队体系**：这套没有角色、审批、权限模型，多人协作用例不适用
 
 ## 交付
